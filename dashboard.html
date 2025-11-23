@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Dashboard - Evently</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body onload="initDashboard()">
+
+  <header class="topbar">
+    <div class="container">
+      <h1 class="logo">Evently</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="create-event.html" id="createLink" style="display:none">Create Event</a>
+        <button class="btn-ghost" onclick="logout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">Dashboard</h2>
+    <p><strong>Your Role:</strong> <span id="role"></span></p>
+
+    <section id="organizer-panel" style="display:none">
+      <h3>Your Events (Organizer)</h3>
+      <div id="organizer-events" class="grid"></div>
+    </section>
+
+    <section id="attendee-panel" style="display:none">
+      <h3>Your Registered Events</h3>
+      <div id="my-registered-events" class="grid"></div>
+    </section>
+  </main>
+
+  <script src="script/common.js"></script>
+  <script src="script/auth.js"></script>
+  <script src="script/events.js"></script>
+
+  <script>
+    function initDashboard() {
+      requireLogin();
+      const user = getUser();
+      document.getElementById('role').innerText = user.role;
+      if (user.role === 'organizer') {
+        document.getElementById('organizer-panel').style.display = 'block';
+        document.getElementById('createLink').style.display = 'inline';
+        loadOrganizerEvents();
+      } else {
+        document.getElementById('attendee-panel').style.display = 'block';
+        loadMyRegistrations();
+      }
+    }
+  </script>
+</body>
+</html>

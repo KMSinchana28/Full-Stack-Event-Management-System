@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Create Event - Evently</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="container">
+      <h1 class="logo">Evently</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container center">
+    <h2>Create Event</h2>
+
+    <form id="createForm" class="card">
+  <label>Title</label>
+  <input id="title" required />
+
+  <label>Description</label>
+  <textarea id="description" rows="4" required></textarea>
+
+  <label>Location</label>
+  <input id="location" required />
+
+  <label>Start (local)</label>
+  <input id="startDate" type="datetime-local" required />
+
+  <label>End (local)</label>
+  <input id="endDate" type="datetime-local" required />
+
+  <label>Capacity</label>
+  <input id="capacity" type="number" min="1" required />
+
+  <button type="submit">Create Event</button>
+</form>
+
+  </main>
+
+  <!-- FIXED: Correct script paths -->
+  <script src="script/common.js"></script>
+  <script src="script/events.js"></script>
+<script>
+  document.getElementById("createForm").addEventListener("submit", (e) => {
+    createEvent(e);
+  });
+</script>
+
+</body>
+</html>

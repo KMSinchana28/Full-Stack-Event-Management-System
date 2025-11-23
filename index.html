@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Evently - Home</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body onload="loadEvents()">
+  <header class="topbar">
+    <div class="container">
+      <h1 class="logo">Evently</h1>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="signup.html">Signup</a>
+        <a href="login.html">Login</a>
+        <a href="dashboard.html">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">Upcoming Events</h2>
+    <div id="event-list" class="grid"></div>
+  </main>
+
+  <footer class="container footer">
+    <small>© Evently</small>
+  </footer>
+
+  <script src="script/common.js"></script>
+  <script src="script/events.js"></script>
+</body>
+</html>

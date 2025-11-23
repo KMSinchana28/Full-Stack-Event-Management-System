@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Details - Evently</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="container">
+    <h1 class="logo">Evently</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- EVENT DETAILS -->
+  <div class="card">
+    <h2 id="event-title"></h2>
+    <p id="event-description"></p>
+    <p><strong>Location:</strong> <span id="event-location"></span></p>
+    <p><strong>Time:</strong> <span id="event-time"></span></p>
+
+    <button id="register-btn" class="btn">Register for Event</button>
+  </div>
+
+  <!-- ATTENDEE LIST -->
+  <h3>Registered Attendees</h3>
+  <div id="attendee-list">Loading...</div>
+
+  <!-- REVIEWS -->
+  <h3>Reviews</h3>
+  <div id="review-list"></div>
+
+  <!-- ADD REVIEW -->
+  <h3>Add Review</h3>
+  <form id="review-form">
+    <label>Rating (1-5)</label>
+    <input type="number" id="rating" min="1" max="5" required>
+
+    <label>Comment</label>
+    <textarea id="comment" required></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+
+</main>
+
+<script src="script/common.js"></script>
+<script src="script/details.js"></script>
+
+</body>
+</html>
