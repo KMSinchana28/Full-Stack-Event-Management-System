@@ -13,6 +13,9 @@ async function loadEvents() {
       container.innerHTML = '<p class="card">No upcoming events yet.</p>';
       return;
     }
+
+    const user = getUser();
+
     events.forEach(ev => {
       const div = document.createElement("div");
       div.className = "event-card";
@@ -26,6 +29,24 @@ async function loadEvents() {
     });
   } catch (err) {
     console.error(err);
+  }
+}
+
+async function deleteEvent(id) {
+  if (!confirm("Are you sure you want to delete this event?")) return;
+
+  const res = await fetch(`${API}/events/${id}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Deleted successfully");
+    location.reload();
+  } else {
+    alert(data.message || "Could not delete event");
   }
 }
 
@@ -79,9 +100,9 @@ async function loadOrganizerEvents() {
         <div style="margin-top:10px;">
           <a href="event-details.html?id=${ev._id}">View</a>
           &nbsp;|&nbsp;
-          <a href="javascript:openEditEvent('${ev._id}')">Edit</a>
+          <a href="update-event.html?id=${ev._id}">Edit</a>
           &nbsp;|&nbsp;
-          <a href="javascript:deleteEvent('${ev._id}')">Delete</a>
+          <a href="#" onclick="deleteEvent('${ev._id}')">Delete</a>
         </div>
       `;
       box.appendChild(div);
@@ -93,11 +114,9 @@ async function loadOrganizerEvents() {
 
 // navigate to update page with id in query
 function openEditEvent(id) {
-  // keep same site origin path
   window.location.href = `update-event.html?id=${id}`;
 }
 
-// called on update-event.html when submitting the edit form
 async function updateEvent(e) {
   e.preventDefault();
   const params = new URLSearchParams(window.location.search);
@@ -123,7 +142,6 @@ async function updateEvent(e) {
     if (!res.ok) throw new Error(data.message || 'Update failed');
 
     alert('Event updated');
-    // go back to dashboard or event details
     window.location.href = 'dashboard.html';
   } catch (err) {
     alert(err.message);
@@ -143,6 +161,7 @@ async function loadMyRegistrations() {
     }
     regs.forEach(r => {
       const ev = r.event;
+      if (!ev) return; // skip deleted events
       const div = document.createElement("div");
       div.className = "event-card";
       div.innerHTML = `
@@ -153,6 +172,45 @@ async function loadMyRegistrations() {
       `;
       box.appendChild(div);
     });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// New: show all available events to attendee in dashboard (so registration is discoverable)
+async function loadAvailableEventsForAttendee() {
+  try {
+    const res = await fetch(`${API}/events`);
+    if (!res.ok) return;
+    const events = await res.json();
+
+    // fetch user's registrations to hide registered events
+    const regsRes = await fetch(`${API}/users/me/registrations`, { headers: getAuthHeaders() });
+    const regs = regsRes.ok ? await regsRes.json() : [];
+    const registeredEventIds = regs.map(r => r.event ? r.event._id : null);
+
+    const box = document.getElementById("available-events");
+    box.innerHTML = "";
+    const available = events.filter(e => !registeredEventIds.includes(e._id));
+    if (available.length === 0) {
+      box.innerHTML = "<p class='card'>No new events available.</p>";
+      return;
+    }
+
+    available.forEach(ev => {
+      const div = document.createElement("div");
+      div.className = "event-card";
+      div.innerHTML = `
+        <h3>${escapeHtml(ev.title)}</h3>
+        <p>${escapeHtml(truncate(ev.description,140))}</p>
+        <p><strong>${escapeHtml(ev.location || "")}</strong></p>
+        <div style="margin-top:10px;">
+          <a href="event-details.html?id=${ev._id}">View & Register</a>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+
   } catch (err) {
     console.error(err);
   }

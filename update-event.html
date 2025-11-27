@@ -5,7 +5,9 @@
   <title>Update Event - Evently</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body onload="initUpdatePage()">
+
   <header class="topbar">
     <div class="container">
       <h1 class="logo">Evently</h1>
@@ -46,44 +48,7 @@
   </main>
 
   <script src="script/common.js"></script>
-  <script src="script/events.js"></script>
+  <script src="script/update-event.js"></script>
 
-  <script>
-    async function initUpdatePage() {
-      requireLogin();
-      // make sure organizer only
-      const user = getUser();
-      if (!user || user.role !== 'organizer') {
-        alert('Only organizers can edit events');
-        window.location.href = 'dashboard.html';
-        return;
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id');
-      if (!id) {
-        alert('Missing event id');
-        window.location.href = 'dashboard.html';
-        return;
-      }
-
-      try {
-        const res = await fetch(`${API}/events/${id}`);
-        if (!res.ok) throw new Error('Could not load event');
-        const data = await res.json();
-        const ev = data.event;
-        // fill the form fields
-        document.getElementById('title').value = ev.title || '';
-        document.getElementById('description').value = ev.description || '';
-        document.getElementById('location').value = ev.location || '';
-        if (ev.startDate) document.getElementById('startDate').value = new Date(ev.startDate).toISOString().slice(0,16);
-        if (ev.endDate) document.getElementById('endDate').value = new Date(ev.endDate).toISOString().slice(0,16);
-        document.getElementById('capacity').value = ev.capacity || '';
-      } catch (err) {
-        alert(err.message);
-        window.location.href = 'dashboard.html';
-      }
-    }
-  </script>
 </body>
 </html>

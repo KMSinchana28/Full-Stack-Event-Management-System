@@ -6,7 +6,6 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body onload="initDashboard()">
-
   <header class="topbar">
     <div class="container">
       <h1 class="logo">Evently</h1>
@@ -28,8 +27,11 @@
     </section>
 
     <section id="attendee-panel" style="display:none">
-      <h3>Your Registered Events</h3>
+      <h3>Your Registered Events (Attendee)</h3>
       <div id="my-registered-events" class="grid"></div>
+
+      <h3>All Available Events</h3>
+      <div id="available-events" class="grid"></div>
     </section>
   </main>
 
@@ -38,17 +40,20 @@
   <script src="script/events.js"></script>
 
   <script>
-    function initDashboard() {
+    async function initDashboard() {
       requireLogin();
       const user = getUser();
       document.getElementById('role').innerText = user.role;
+
       if (user.role === 'organizer') {
         document.getElementById('organizer-panel').style.display = 'block';
         document.getElementById('createLink').style.display = 'inline';
-        loadOrganizerEvents();
+        await loadOrganizerEvents();
       } else {
         document.getElementById('attendee-panel').style.display = 'block';
-        loadMyRegistrations();
+        await loadMyRegistrations();
+        // also show available events for attendee to register
+        await loadAvailableEventsForAttendee();
       }
     }
   </script>

@@ -5,8 +5,8 @@
   <title>Login - Evently</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
 
+<body>
   <header class="topbar">
     <div class="container">
       <h1 class="logo">Evently</h1>
@@ -19,13 +19,15 @@
     <form id="loginForm" class="card" onsubmit="loginUser(event)">
       <label>Email</label>
       <input id="email" type="email" required />
-
       <label>Password</label>
       <input id="password" type="password" required />
-
       <div class="form-row">
         <button type="submit">Login</button>
       </div>
+      <p style="margin-top: 10px; text-align:center;">
+        Don't have an account?
+        <a href="signup.html">Create an account</a>
+      </p>
     </form>
   </main>
 
