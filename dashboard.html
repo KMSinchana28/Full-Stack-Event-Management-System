@@ -1,61 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8">
   <title>Dashboard - Evently</title>
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body onload="initDashboard()">
+
+  <!-- NAVBAR -->
   <header class="topbar">
-    <div class="container">
-      <h1 class="logo">Evently</h1>
-      <nav>
+    <div class="container nav-flex">
+
+      <!-- LEFT -->
+      <div class="left-section">
+        <h1 class="logo">Evently</h1>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right-links">
         <a href="index.html">Home</a>
-        <a href="create-event.html" id="createLink" style="display:none">Create Event</a>
-        <button class="btn-ghost" onclick="logout()">Logout</button>
-      </nav>
+        <button onclick="logout()" class="btn-logout">Logout</button>
+      </div>
+
     </div>
   </header>
 
+  <!-- MAIN CONTENT -->
   <main class="container">
+
     <h2 class="page-title">Dashboard</h2>
+
     <p><strong>Your Role:</strong> <span id="role"></span></p>
 
-    <section id="organizer-panel" style="display:none">
+    <!-- ORGANIZER PANEL -->
+    <section id="organizer-panel" style="display:none; margin-top:20px;">
+
+      <!-- ✅ CREATE EVENT BUTTON -->
+      <div style="margin-bottom:20px;">
+        <a href="create-event.html">
+          <button style="padding:10px 18px; background:#6a5acd; color:white; border-radius:10px; border:none; font-weight:600;">
+            + Create Event
+          </button>
+        </a>
+      </div>
+
       <h3>Your Events (Organizer)</h3>
       <div id="organizer-events" class="grid"></div>
     </section>
 
-    <section id="attendee-panel" style="display:none">
-      <h3>Your Registered Events (Attendee)</h3>
+    <!-- ATTENDEE PANEL -->
+    <section id="attendee-panel" style="display:none; margin-top:20px;">
+      <h3>Your Registered Events</h3>
       <div id="my-registered-events" class="grid"></div>
 
-      <h3>All Available Events</h3>
+      <h3 style="margin-top:40px;">All Available Events</h3>
       <div id="available-events" class="grid"></div>
     </section>
+
   </main>
 
   <script src="script/common.js"></script>
-  <script src="script/auth.js"></script>
   <script src="script/events.js"></script>
 
-  <script>
-    async function initDashboard() {
-      requireLogin();
-      const user = getUser();
-      document.getElementById('role').innerText = user.role;
-
-      if (user.role === 'organizer') {
-        document.getElementById('organizer-panel').style.display = 'block';
-        document.getElementById('createLink').style.display = 'inline';
-        await loadOrganizerEvents();
-      } else {
-        document.getElementById('attendee-panel').style.display = 'block';
-        await loadMyRegistrations();
-        // also show available events for attendee to register
-        await loadAvailableEventsForAttendee();
-      }
-    }
-  </script>
 </body>
 </html>
