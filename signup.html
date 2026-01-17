@@ -15,7 +15,8 @@
   <main class="container center">
     <h2>Create an Account</h2>
 
-    <form id="signupForm" class="card" onsubmit="signupUser(event)">
+    <!-- ✅ INLINE HANDLER REQUIRED -->
+    <form class="card" onsubmit="signupUser(event)">
       <label>Name</label>
       <input id="name" type="text" required />
 
@@ -24,6 +25,9 @@
 
       <label>Password</label>
       <input id="password" type="password" required />
+
+      <label>Phone Number</label>
+      <input id="phone" type="tel" required />
 
       <label>Role</label>
       <select id="role">
@@ -37,7 +41,8 @@
     </form>
   </main>
 
-  <script src="script/auth.js"></script>
+  <!-- IMPORTANT: common.js FIRST -->
   <script src="script/common.js"></script>
+  <script src="script/auth.js"></script>
 </body>
 </html>

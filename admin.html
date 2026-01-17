@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Evently Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .card {
+      background: #fff;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 6px;
+    }
+    button { margin-right: 8px; }
+    .approve { background: green; color: white; }
+    .reject { background: red; color: white; }
+  </style>
+</head>
+<body>
+
+  <h1>Evently Admin Dashboard</h1>
+
+  <!-- ✅ ADMIN KEY -->
+  <input type="text" id="adminKey" placeholder="Enter Admin Key">
+
+  <!-- ✅ CORRECT FUNCTION -->
+  <button onclick="loadAdminData()">Load Data</button>
+
+  <!-- ✅ CORRECT IDs -->
+  <h2>Pending Organizers</h2>
+  <div id="pendingUsers"></div>
+
+  <h2>Pending Events</h2>
+  <div id="pendingEvents"></div>
+
+  <!-- ✅ CORRECT SCRIPT PATH -->
+  <script src="script/admin.js"></script>
+</body>
+</html>

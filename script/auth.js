@@ -1,12 +1,18 @@
 // auth.js - login/signup/logout
 // uses global API and saveAuth/getUser from common.js
 
+// =======================
+// SIGNUP
+// =======================
 async function signupUser(e) {
   e.preventDefault();
+
   const name = document.getElementById("name").value.trim();
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
-  const role = document.getElementById("role") ? document.getElementById("role").value : "attendee";
+  const role = document.getElementById("role")
+    ? document.getElementById("role").value
+    : "attendee";
 
   try {
     const res = await fetch(`${API}/auth/signup`, {
@@ -14,28 +20,29 @@ async function signupUser(e) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password, role })
     });
+
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Signup failed");
 
-    // server should return token and user; if user missing, fetch /users/me
-    saveAuth(data.token, data.user || {});
-    if (!data.user) {
-      // try to populate user
-      const me = await fetch(`${API}/users/me`, { headers: getAuthHeaders() });
-      if (me.ok) {
-        const userObj = await me.json();
-        saveAuth(data.token, userObj);
-      }
-    }
+    // ✅ IMPORTANT FIX:
+    // ❌ Do NOT save token
+    // ❌ Do NOT auto-login
+    // ✅ Redirect to login page
 
-    window.location.href = "dashboard.html";
+    alert("Signup successful! Please login to continue.");
+    window.location.href = "login.html";
+
   } catch (err) {
     alert(err.message);
   }
 }
 
+// =======================
+// LOGIN
+// =======================
 async function loginUser(e) {
   e.preventDefault();
+
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
@@ -45,13 +52,18 @@ async function loginUser(e) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password })
     });
+
     const data = await res.json();
     if (!res.ok) throw new Error(data.message || "Login failed");
 
+    // Save token + user after login (APPROVAL CHECK HAPPENS IN BACKEND)
     saveAuth(data.token, data.user || {});
+
     if (!data.user) {
-      // fetch and persist the user profile if server didn't return it
-      const me = await fetch(`${API}/users/me`, { headers: getAuthHeaders() });
+      // fetch user profile if backend didn't send it
+      const me = await fetch(`${API}/users/me`, {
+        headers: getAuthHeaders()
+      });
       if (me.ok) {
         const userObj = await me.json();
         saveAuth(data.token, userObj);
@@ -59,11 +71,15 @@ async function loginUser(e) {
     }
 
     window.location.href = "dashboard.html";
+
   } catch (err) {
     alert(err.message);
   }
 }
 
+// =======================
+// LOGOUT
+// =======================
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");

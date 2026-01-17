@@ -10,15 +10,50 @@ const mailer = require("../config/mailer");
 const router = express.Router();
 
 /* ===========================
+   ORGANIZER: MY APPROVED EVENTS
+   (MUST COME FIRST)
+   =========================== */
+router.get("/my/approved", auth, async (req, res) => {
+  try {
+    if (req.user.role !== "organizer") {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    const events = await Event.find({
+      organizer: req.user._id,
+      status: "approved",
+    }).populate("organizer", "name");
+
+    return res.json(events);
+  } catch (err) {
+    console.error("MY APPROVED EVENTS ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+/* ===========================
+   GET ALL EVENTS (HOME)
+   =========================== */
+router.get("/", async (req, res) => {
+  try {
+    const events = await Event.find({ status: "approved" })
+      .populate("organizer", "name");
+    return res.json(events);
+  } catch (err) {
+    console.error("GET EVENTS ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+});
+
+/* ===========================
    CHECK IF USER IS REGISTERED
    =========================== */
 router.get("/:id/is-registered", auth, async (req, res) => {
   try {
     const reg = await Registration.findOne({
       event: req.params.id,
-      user: req.user._id
+      user: req.user._id,
     });
-
     return res.json({ registered: !!reg });
   } catch (err) {
     console.error("IS-REGISTERED ERROR:", err);
@@ -27,7 +62,7 @@ router.get("/:id/is-registered", auth, async (req, res) => {
 });
 
 /* ===========================
-   GET ATTENDEES (FIXED)
+   GET ATTENDEES
    =========================== */
 router.get("/:id/attendees", auth, async (req, res) => {
   try {
@@ -37,7 +72,7 @@ router.get("/:id/attendees", auth, async (req, res) => {
     const attendees = regs.map(r => ({
       id: r.user._id,
       name: r.user.name,
-      email: r.user.email
+      email: r.user.email,
     }));
 
     return res.json({ attendees });
@@ -48,14 +83,6 @@ router.get("/:id/attendees", auth, async (req, res) => {
 });
 
 /* ===========================
-   GET ALL EVENTS (HOME)
-   =========================== */
-router.get("/", async (req, res) => {
-  const events = await Event.find().populate("organizer", "name");
-  res.json(events);
-});
-
-/* ===========================
    GET EVENT + REVIEWS
    =========================== */
 router.get("/:id", auth, async (req, res) => {
@@ -63,20 +90,22 @@ router.get("/:id", auth, async (req, res) => {
     const event = await Event.findById(req.params.id)
       .populate("organizer", "name");
 
-    if (!event) return res.status(404).json({ message: "Event not found" });
+    if (!event || event.status !== "approved") {
+      return res.status(404).json({ message: "Event not found" });
+    }
 
     const reviews = await Review.find({ event: req.params.id })
       .populate("user", "name");
 
     const existing = await Review.findOne({
       event: req.params.id,
-      user: req.user._id
+      user: req.user._id,
     });
 
     return res.json({
       event,
       reviews,
-      alreadyReviewed: !!existing
+      alreadyReviewed: !!existing,
     });
   } catch (err) {
     console.error("GET EVENT ERROR:", err);
@@ -85,18 +114,25 @@ router.get("/:id", auth, async (req, res) => {
 });
 
 /* ===========================
-   CREATE EVENT (organizer)
+   CREATE EVENT (ORGANIZER)
    =========================== */
 router.post("/", auth, async (req, res) => {
-  if (req.user.role !== "organizer")
+  if (req.user.role !== "organizer") {
     return res.status(403).json({ message: "Not allowed" });
+  }
 
-  const event = await Event.create({
-    ...req.body,
-    organizer: req.user._id,
-  });
+  try {
+    const event = await Event.create({
+      ...req.body,
+      organizer: req.user._id,
+      status: "pending", // admin approval required
+    });
 
-  return res.json(event);
+    return res.json(event);
+  } catch (err) {
+    console.error("CREATE EVENT ERROR:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
 });
 
 /* ===========================
@@ -104,12 +140,11 @@ router.post("/", auth, async (req, res) => {
    =========================== */
 router.post("/:id/register", auth, async (req, res) => {
   try {
-    const reg = await Registration.create({
+    await Registration.create({
       event: req.params.id,
       user: req.user._id,
     });
 
-    // email
     const user = await User.findById(req.user._id);
     const event = await Event.findById(req.params.id)
       .populate("organizer", "name email");
@@ -118,16 +153,8 @@ router.post("/:id/register", auth, async (req, res) => {
       mailer.sendMail({
         to: user.email,
         subject: `Registered: ${event.title}`,
-        text: `Hi ${user.name}, You are registered for "${event.title}".`
+        text: `Hi ${user.name}, You are registered for "${event.title}".`,
       }).catch(console.error);
-
-      if (event.organizer?.email) {
-        mailer.sendMail({
-          to: event.organizer.email,
-          subject: `New registration`,
-          text: `${user.name} registered for your event "${event.title}".`
-        }).catch(console.error);
-      }
     }
 
     return res.json({ message: "Registered" });
@@ -137,41 +164,20 @@ router.post("/:id/register", auth, async (req, res) => {
 });
 
 /* ===========================
-   UNREGISTER FROM EVENT (FIXED)
+   UNREGISTER FROM EVENT
    =========================== */
 router.delete("/:id/unregister", auth, async (req, res) => {
   try {
     const reg = await Registration.findOneAndDelete({
       event: req.params.id,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!reg) {
       return res.status(404).json({ message: "Not registered" });
     }
 
-    const user = await User.findById(req.user._id);
-    const event = await Event.findById(req.params.id)
-      .populate("organizer", "name email");
-
-    if (user && event) {
-      mailer.sendMail({
-        to: user.email,
-        subject: `Registration cancelled`,
-        text: `Hi ${user.name}, you cancelled registration for "${event.title}".`
-      }).catch(console.error);
-
-      if (event.organizer?.email) {
-        mailer.sendMail({
-          to: event.organizer.email,
-          subject: `Registration cancelled`,
-          text: `${user.name} cancelled registration for "${event.title}".`
-        }).catch(console.error);
-      }
-    }
-
     return res.json({ message: "Unregistered" });
-
   } catch (err) {
     console.error("UNREGISTER ERROR:", err);
     return res.status(500).json({ message: "Could not unregister" });
@@ -185,11 +191,12 @@ router.put("/:id", auth, async (req, res) => {
   const event = await Event.findById(req.params.id);
   if (!event) return res.status(404).json({ message: "Event not found" });
 
-  if (String(event.organizer) !== String(req.user._id))
+  if (String(event.organizer) !== String(req.user._id)) {
     return res.status(403).json({ message: "Not allowed" });
+  }
 
   const updated = await Event.findByIdAndUpdate(req.params.id, req.body, {
-    new: true
+    new: true,
   });
 
   return res.json(updated);
@@ -202,8 +209,9 @@ router.delete("/:id", auth, async (req, res) => {
   const event = await Event.findById(req.params.id);
   if (!event) return res.status(404).json({ message: "Event not found" });
 
-  if (String(event.organizer) !== String(req.user._id))
+  if (String(event.organizer) !== String(req.user._id)) {
     return res.status(403).json({ message: "Not allowed" });
+  }
 
   await Registration.deleteMany({ event: req.params.id });
   await Review.deleteMany({ event: req.params.id });
@@ -218,13 +226,11 @@ router.delete("/:id", auth, async (req, res) => {
 router.post("/:id/review", auth, async (req, res) => {
   const existing = await Review.findOne({
     event: req.params.id,
-    user: req.user._id
+    user: req.user._id,
   });
 
   if (existing) {
-    return res.status(400).json({
-      message: "You already reviewed this event"
-    });
+    return res.status(400).json({ message: "You already reviewed this event" });
   }
 
   const review = await Review.create({

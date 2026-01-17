@@ -19,11 +19,17 @@
     <form id="loginForm" class="card" onsubmit="loginUser(event)">
       <label>Email</label>
       <input id="email" type="email" required />
+
       <label>Password</label>
       <input id="password" type="password" required />
+
+      <!-- Centered message -->
+      <p id="loginMsg" style="margin-top:10px; text-align:center; color:red;"></p>
+
       <div class="form-row">
         <button type="submit">Login</button>
       </div>
+
       <p style="margin-top: 10px; text-align:center;">
         Don't have an account?
         <a href="signup.html">Create an account</a>
@@ -31,7 +37,8 @@
     </form>
   </main>
 
-  <script src="script/auth.js"></script>
+  <!-- IMPORTANT: common.js FIRST -->
   <script src="script/common.js"></script>
+  <script src="script/auth.js"></script>
 </body>
 </html>
